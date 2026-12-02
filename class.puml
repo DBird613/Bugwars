@@ -1,0 +1,118 @@
+@startuml class
+title EEE320 Lab 6 - JensenHuang Class Diagram
+
+skinparam ClassBackgroundColor Cyan|DarkGoldenRod
+skinparam ArrowColor MediumSpringGreen
+skinparam classFontName Comic Sans MS
+skinparam ArrowThickness 4
+skinparam backgroundColor PapayaWhip
+skinparam ClassBorderColor Crimson
+skinparam ClassBorderThickness 3
+skinparam ClassHeaderBackgroundColor Olive|Fuchsia
+skinparam ClassFontColor #CFFF04
+skinparam classAttributeIconSize 0
+
+package "shared (BugBattle Framework)" {
+    abstract class Creature {
+        + do_turn()
+        + strength() : int
+        + is_alive() : bool
+        + {static} instance_count() : int
+        + {static} destroyed()
+    }
+
+    abstract class Propagator {
+        + {static} CREATION_COST : int
+        + {static} USE_COST : int
+        + give_birth(energy : int, direction : Direction)
+        + {abstract} make_child() : Creature
+    }
+
+    class PhotoGland {
+        + {static} CREATION_COST : int
+    }
+
+    class Spikes {
+        + {static} CREATION_COST : int
+    }
+
+    class Cilia {
+        + {static} CREATION_COST : int
+        + move_in_direction(direction : Direction)
+    }
+
+    class Cloaking {
+        + {static} CREATION_COST : int
+        + cloak()
+        + uncloak()
+    }
+
+    class LifeSensor {
+        + {static} CREATION_COST : int
+        + sense(direction : Direction) : bool
+    }
+
+    class CreatureTypeSensor {
+        + {static} CREATION_COST : int
+        + sense(direction : Direction) : type
+    }
+
+    class EnergySensor {
+        + {static} CREATION_COST : int
+        + sense(direction : Direction) : int
+    }
+
+    class Plant
+    enum Direction
+}
+
+package "LeeBird (Competitor)" {
+    class JensenHuang {
+        - {static} _instance_count : int
+        - cilia : Cilia
+        - womb : NvidiaPropagator
+        - cloak_organ : Cloaking
+        - life_sensor : LifeSensor
+        - type_sensor : CreatureTypeSensor
+        - energy_sensor : EnergySensor
+        - photo_count : int
+        - spike_count : int
+        - organs_ready : bool
+        - _cloak_active : bool
+        --
+        + __init__()
+        + do_turn()
+        + is_cloaked() : bool
+        + grow_organs()
+        + scan_surroundings() : tuple
+        + reproduce(empty_dirs : list, plant_dirs : list)
+        + forage_and_hunt(empty_dirs : list, plant_dirs : list, prey_dirs : list)
+        + {static} instance_count() : int
+        + {static} destroyed()
+    }
+
+    class NvidiaPropagator {
+        + make_child() : JensenHuang
+    }
+}
+
+' Inheritance
+Creature <|-- JensenHuang
+Propagator <|-- NvidiaPropagator
+
+' Composition (organs owned by JensenHuang)
+JensenHuang "1" *-- "0..3" PhotoGland
+JensenHuang "1" *-- "0..2" Spikes
+JensenHuang "1" *-- "0..1" Cilia
+JensenHuang "1" *-- "0..1" Cloaking
+JensenHuang "1" *-- "0..1" LifeSensor
+JensenHuang "1" *-- "0..1" CreatureTypeSensor
+JensenHuang "1" *-- "0..1" EnergySensor
+JensenHuang "1" *-- "0..1" NvidiaPropagator : womb
+
+' Creation & dependencies
+NvidiaPropagator ..> JensenHuang : <<creates>>
+JensenHuang ..> Direction : uses
+JensenHuang ..> Plant : checks
+
+@enduml
