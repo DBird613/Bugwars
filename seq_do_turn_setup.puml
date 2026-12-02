@@ -1,0 +1,87 @@
+@startuml seq_do_turn_setup
+title Sequence Diagram 1: JensenHuang.do_turn() - Organ Setup
+
+skinparam ClassBackgroundColor Cyan|DarkGoldenRod
+skinparam ArrowColor MediumSpringGreen
+skinparam classFontName Comic Sans MS
+skinparam ArrowThickness 4
+skinparam backgroundColor PapayaWhip
+skinparam ClassBorderColor Crimson
+skinparam ClassBorderThickness 3
+skinparam ClassHeaderBackgroundColor Olive|Fuchsia
+skinparam ClassFontColor #CFFF04
+
+skinparam defaultFontName Comic Sans MS
+skinparam SequenceLifeLineBorderColor Crimson
+skinparam SequenceParticipantBorderColor Crimson
+skinparam SequenceParticipantBorderThickness 3
+skinparam SequenceParticipantBackgroundColor Cyan|DarkGoldenRod
+skinparam SequenceParticipantFontColor #CFFF04
+skinparam ActorBackgroundColor Cyan|DarkGoldenRod
+skinparam ActorBorderColor Crimson
+
+actor "BugBattle\nFramework" as FW
+participant "self : JensenHuang" as JH
+participant "PhotoGland" as PG
+participant "womb :\nNvidiaPropagator" as NP
+participant "cilia : Cilia" as CIL
+participant "life_sensor :\nLifeSensor" as LS
+participant "Spikes" as SP
+participant "type_sensor :\nCreatureTypeSensor" as TS
+participant "energy_sensor :\nEnergySensor" as ES
+participant "cloak_organ :\nCloaking" as CLK
+
+FW -> JH : do_turn()
+activate JH
+
+note right of JH : organs_ready is False
+JH -> JH : grow_organs()
+activate JH
+
+loop while photo_count < 3 and strength() > PhotoGland.CREATION_COST + 10
+    JH -> PG : <<create>> PhotoGland(self)
+    JH -> JH : photo_count += 1
+end
+
+opt not womb and strength() > Propagator.CREATION_COST + 10
+    JH -> NP : <<create>> NvidiaPropagator(self)
+end
+
+opt not cilia and strength() > Cilia.CREATION_COST + 10
+    JH -> CIL : <<create>> Cilia(self)
+end
+
+opt not life_sensor and strength() > LifeSensor.CREATION_COST + 10
+    JH -> LS : <<create>> LifeSensor(self)
+end
+
+loop while spike_count < 2 and strength() > Spikes.CREATION_COST + 10
+    JH -> SP : <<create>> Spikes(self)
+    JH -> JH : spike_count += 1
+end
+
+opt not type_sensor and strength() > CreatureTypeSensor.CREATION_COST + 10
+    JH -> TS : <<create>> CreatureTypeSensor(self)
+end
+
+opt not energy_sensor and strength() > EnergySensor.CREATION_COST + 10
+    JH -> ES : <<create>> EnergySensor(self)
+end
+
+opt not cloak_organ and strength() > Cloaking.CREATION_COST + 150
+    JH -> CLK : <<create>> Cloaking(self)
+    JH -> CLK : cloak()
+    activate CLK
+    CLK --> JH : return
+    deactivate CLK
+    JH -> JH : _cloak_active = True
+end
+
+opt all 10 organs created
+    JH -> JH : organs_ready = True
+end
+
+deactivate JH
+JH --> FW : return
+deactivate JH
+@enduml

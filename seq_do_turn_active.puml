@@ -1,0 +1,124 @@
+@startuml seq_do_turn_active
+
+title Sequence Diagram 2: JensenHuang.do_turn() - Active Turn
+
+skinparam ClassBackgroundColor Cyan|DarkGoldenRod
+skinparam ArrowColor MediumSpringGreen
+skinparam classFontName Comic Sans MS
+skinparam ArrowThickness 4
+skinparam backgroundColor PapayaWhip
+skinparam ClassBorderColor Crimson
+skinparam ClassBorderThickness 3
+skinparam ClassHeaderBackgroundColor Olive|Fuchsia
+skinparam ClassFontColor #CFFF04
+
+skinparam defaultFontName Comic Sans MS
+skinparam SequenceLifeLineBorderColor Crimson
+skinparam SequenceParticipantBorderColor Crimson
+skinparam SequenceParticipantBorderThickness 3
+skinparam SequenceParticipantBackgroundColor Cyan|DarkGoldenRod
+skinparam SequenceParticipantFontColor #CFFF04
+skinparam ActorBackgroundColor Cyan|DarkGoldenRod
+skinparam ActorBorderColor Crimson
+
+actor "BugBattle\nFramework" as FW
+participant "self : JensenHuang" as JH
+participant "cloak_organ :\nCloaking" as CLK
+participant "life_sensor :\nLifeSensor" as LS
+participant "type_sensor :\nCreatureTypeSensor" as TS
+participant "energy_sensor :\nEnergySensor" as ES
+participant "womb :\nNvidiaPropagator" as NP
+participant "cilia : Cilia" as CIL
+
+FW -> JH : do_turn()
+activate JH
+
+== 1. Cloak Management ==
+alt strength() > 450 and not is_cloaked()
+    JH -> CLK : cloak()
+    activate CLK
+    CLK --> JH : return
+    deactivate CLK
+else strength() <= 450 and is_cloaked()
+    JH -> CLK : uncloak()
+    activate CLK
+    CLK --> JH : return
+    deactivate CLK
+end
+
+== 2. Scan Surroundings ==
+JH -> JH : scan_surroundings()
+activate JH
+loop for each d in shuffled Direction (while strength() >= 120)
+    JH -> LS : sense(d)
+    activate LS
+    LS --> JH : is_living : bool
+    deactivate LS
+
+    alt not is_living
+        JH -> JH : empty_dirs.append(d)
+    else is_living == True
+        JH -> TS : sense(d)
+        activate TS
+        TS --> JH : t_type
+        deactivate TS
+
+        alt t_type == Plant
+            JH -> JH : plant_dirs.append(d)
+        else t_type is enemy Creature
+            JH -> ES : sense(d)
+            activate ES
+            ES --> JH : enemy_str : int
+            deactivate ES
+            opt strength() > enemy_str + 450
+                JH -> JH : prey_dirs.append((d, enemy_str))
+            end
+        end
+    end
+end
+deactivate JH
+
+== 3. Reproduction ==
+opt strength() >= 1650 and is_alive()
+    JH -> JH : reproduce(empty_dirs, plant_dirs)
+    activate JH
+    opt strength() >= 1500 + Propagator.USE_COST and (plant_dirs or empty_dirs)
+        JH -> NP : give_birth(750, target_dir)
+        activate NP
+        create "child : JensenHuang" as Child
+        NP -> Child : make_child()
+        NP --> JH : return
+        deactivate NP
+    end
+    deactivate JH
+end
+
+== 4. Forage and Hunt ==
+opt is_alive()
+    JH -> JH : forage_and_hunt(empty_dirs, plant_dirs, prey_dirs)
+    activate JH
+    opt strength() >= 150
+        alt plant_dirs not empty
+            JH -> CIL : move_in_direction(plant_dirs[0])
+            activate CIL
+            CIL --> JH : return
+            deactivate CIL
+        else prey_dirs not empty
+            JH -> JH : sort prey_dirs by enemy_str desc
+            JH -> CIL : move_in_direction(prey_dirs[0][0])
+            activate CIL
+            CIL --> JH : return
+            deactivate CIL
+        else empty_dirs not empty and strength() > 300 and rand < 0.65
+            JH -> CIL : move_in_direction(random(empty_dirs))
+            activate CIL
+            CIL --> JH : return
+            deactivate CIL
+        end
+    end
+    deactivate JH
+end
+
+JH --> FW : return
+deactivate JH
+@enduml
