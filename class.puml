@@ -12,74 +12,63 @@ skinparam ClassHeaderBackgroundColor Olive|Fuchsia
 skinparam ClassFontColor #CFFF04
 skinparam classAttributeIconSize 0
 
-package "shared (BugBattle Framework)" {
-    abstract class Creature {
-        + do_turn()
-        + strength() : int
-        + is_alive() : bool
-        + {static} instance_count() : int
-        + {static} destroyed()
+/'
+self.__world = None
+        self.__location = None
+        self.__alive = True
+        self.__strength = 0
+        self.__colour = None
+        self.__organs = []
+        self.__cloaked = False
+        self.__poisonous = False
+
+'/
+package "shared" {
+    abstract class Creature {       
     }
 
-    abstract class Propagator {
-        + {static} CREATION_COST : int
-        + {static} USE_COST : int
-        + give_birth(energy : int, direction : Direction)
-        + {abstract} make_child() : Creature
+    abstract class Propagator {       
     }
 
     class PhotoGland {
-        + {static} CREATION_COST : int
     }
 
     class Spikes {
-        + {static} CREATION_COST : int
     }
 
-    class Cilia {
-        + {static} CREATION_COST : int
-        + move_in_direction(direction : Direction)
+    class Cilia {  
     }
 
     class Cloaking {
-        + {static} CREATION_COST : int
-        + cloak()
-        + uncloak()
     }
 
     class LifeSensor {
-        + {static} CREATION_COST : int
-        + sense(direction : Direction) : bool
     }
 
     class CreatureTypeSensor {
-        + {static} CREATION_COST : int
-        + sense(direction : Direction) : type
     }
 
     class EnergySensor {
-        + {static} CREATION_COST : int
-        + sense(direction : Direction) : int
     }
 
     class Plant
     enum Direction
 }
 
-package "LeeBird (Competitor)" {
+package "LeeBird" {
     class JensenHuang {
-        - {static} _instance_count : int
-        - cilia : Cilia
-        - womb : NvidiaPropagator
-        - cloak_organ : Cloaking
-        - life_sensor : LifeSensor
-        - type_sensor : CreatureTypeSensor
-        - energy_sensor : EnergySensor
-        - photo_count : int
-        - spike_count : int
-        - organs_ready : bool
-        - _cloak_active : bool
-        --
+        + {static} _instance_count : int
+        + cilia : Cilia
+        + womb : NvidiaPropagator
+        + cloak_organ : Cloaking
+        + life_sensor : LifeSensor
+        + type_sensor : CreatureTypeSensor
+        + energy_sensor : EnergySensor
+        + photo_count : int
+        + spike_count : int
+        + organs_ready : bool
+        + _cloak_active : bool
+        
         + __init__()
         + do_turn()
         + is_cloaked() : bool
